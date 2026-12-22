@@ -1,0 +1,1363 @@
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TutorKhujo - Affordable & Verified Tutors</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      /* Custom styles and animations */
+      :root {
+        --dark-green: #2f544b;
+        --mid-green: #8baa6f;
+        --light-cream: #f4f8c9;
+      }
+
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: var(--light-cream);
+        overflow-x: hidden;
+      }
+
+      .animated-btn {
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+
+      /* Button hover/active animations */
+      .animated-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 10px rgba(0, 0, 0, 0.15);
+      }
+
+      .animated-btn:active {
+        transform: scale(0.98);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      /* Specific header button animation */
+      .header-auth-btn {
+        @apply transform hover:scale-105 active:scale-95 transition duration-150 ease-in-out;
+      }
+
+      .feature-card-icon {
+        @apply text-5xl mb-4 text-white p-4 rounded-full shadow-lg;
+        background-color: var(--mid-green);
+      }
+
+      .mock-video-placeholder {
+        /* Placeholder for the tutor video introduction feature */
+        background: linear-gradient(45deg, var(--dark-green), var(--mid-green));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 300px;
+        border-radius: 1rem;
+        box-shadow: 0 10px 20px rgba(139, 170, 111, 0.5);
+        color: white;
+        font-weight: 700;
+        font-size: 1.5rem;
+      }
+
+      /* Chatbot specific styles */
+      #chatButton {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        z-index: 1000;
+        width: 60px;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 100px;
+        @apply shadow-xl rounded-full flex items-center justify-center text-white;
+        background-color: var(--dark-green);
+      }
+
+      #chatButton:hover {
+        background-color: var(--mid-green);
+      }
+
+      #chatWindow {
+        position: fixed;
+        bottom: 80px; /* Above the button */
+        right: 2rem;
+        width: 100%;
+        max-width: 380px;
+        height: 500px;
+        z-index: 999;
+        background-color: #ddd;
+        border: 2px solid green;
+        border-radius: 14px;
+        @apply flex flex-col bg-white rounded-xl shadow-2xl overflow-hidden border border-gray-200 transition-all duration-300;
+      }
+
+      .message-box-user {
+        @apply text-white rounded-bl-xl rounded-tl-xl rounded-tr-xl p-3 max-w-[80%] break-words shadow-md;
+        background-color: var(--mid-green);
+        padding: 10px 10px;
+      }
+
+      .message-box-ai {
+        @apply text-gray-800 rounded-br-xl rounded-tr-xl rounded-tl-xl p-3 max-w-[80%] break-words shadow-md;
+        background-color: white;
+        padding: 10px 10px;
+      }
+
+      #chatBody {
+        overflow-y: auto;
+        flex-grow: 1;
+        padding: 1rem;
+      }
+
+      /* Custom animations */
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.7;
+        }
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateY(20px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .animate-float {
+        animation: float 3s ease-in-out infinite;
+      }
+
+      .animate-pulse-slow {
+        animation: pulse 3s ease-in-out infinite;
+      }
+
+      .animate-slide-in {
+        animation: slideIn 0.5s ease-out forwards;
+      }
+
+      /* Modal styles */
+      #tutorModal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.9);
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+      }
+
+      #tutorModal.active {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .modal-content {
+        background-color: white;
+        width: 90%;
+        max-width: 1200px;
+        height: 90%;
+        border-radius: 20px;
+        overflow: hidden;
+        position: relative;
+        transform: scale(0.9);
+        transition: transform 0.3s ease;
+      }
+
+      #tutorModal.active .modal-content {
+        transform: scale(1);
+      }
+
+      .close-modal {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: var(--mid-green);
+        color: white;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 10;
+        font-size: 20px;
+        font-weight: bold;
+      }
+
+      .tutor-card {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        cursor: pointer;
+      }
+
+      .tutor-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+      }
+
+      .tutor-image {
+        height: 200px;
+        width: 100%;
+        object-fit: contain;
+      }
+
+      .tutor-info {
+        padding: 20px;
+      }
+
+      .tutor-name {
+        font-weight: 700;
+        font-size: 1.25rem;
+        margin-bottom: 5px;
+        color: var(--dark-green);
+      }
+
+      .tutor-designation {
+        color: var(--mid-green);
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+
+      .tutor-description {
+        color: #666;
+        font-size: 0.9rem;
+        line-height: 1.5;
+      }
+
+      /* Individual Tutor Modal */
+      #tutorDetailModal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.9);
+        z-index: 1001;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+      }
+
+      #tutorDetailModal.active {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .detail-modal-content {
+        background-color: white;
+        width: 90%;
+        max-width: 800px;
+        max-height: 90%;
+        border-radius: 20px;
+        overflow-y: auto;
+        position: relative;
+        transform: scale(0.9);
+        transition: transform 0.3s ease;
+        padding: 30px;
+      }
+
+      #tutorDetailModal.active .detail-modal-content {
+        transform: scale(1);
+      }
+
+      .close-detail-modal {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: var(--mid-green);
+        color: white;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 10;
+        font-size: 20px;
+        font-weight: bold;
+      }
+
+      .tutor-detail-image {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin: 0 auto 20px;
+        display: block;
+        border: 5px solid var(--light-cream);
+      }
+
+      .review-card {
+        background: var(--light-cream);
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 15px;
+      }
+
+      .review-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+      }
+
+      .review-author {
+        font-weight: bold;
+        color: var(--dark-green);
+      }
+
+      .review-date {
+        color: #666;
+        font-size: 0.8rem;
+      }
+      .logo{
+        width: 100px;
+        height: 150px;
+      }
+
+      .review-rating {
+        color: var(--mid-green);
+        margin-bottom: 5px;
+      }
+
+      .star-rating {
+        display: flex;
+        margin-bottom: 10px;
+      }
+
+      .star {
+        color: #ddd;
+        cursor: pointer;
+        font-size: 1.5rem;
+        margin-right: 5px;
+      }
+
+      .star.active {
+        color: var(--mid-green);
+      }
+
+      /* Custom scrollbar */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: var(--mid-green);
+        border-radius: 4px;
+      }
+
+      ::-webkit-scrollbar-thumb:hover {
+        background: var(--dark-green);
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <!-- Navbar -->
+    <header class="shadow-md bg-white sticky top-0 z-10">
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center -my-3"
+      >
+        <!-- Logo/Site Title -->
+        <!-- <a
+          href="#"
+          class="text-2xl font-extrabold text-gray-900 animate-slide-in"
+          >Tutor<span style="color: var(--mid-green)">Khujo</span></a
+        > -->
+        <img src="./assets/logo.jpeg" class="logo" alt="">
+
+        <!-- Login/Signup Buttons (Top Corner) -->
+        <div class="flex space-x-3">
+          <button
+            id="loginBtn"
+            class="header-auth-btn px-4 py-2 text-sm font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition"
+          >
+            Login
+          </button>
+          <button
+            id="signupBtn"
+            class="header-auth-btn px-4 py-2 text-sm font-semibold text-white rounded-lg shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 transition"
+            style="background-color: var(--dark-green)"
+          >
+            Sign Up
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-grow">
+      <!-- Hero Section -->
+      <section
+        class="py-16 sm:py-24 relative overflow-hidden"
+        style="
+          background: linear-gradient(
+            135deg,
+            var(--dark-green) 0%,
+            var(--mid-green) 100%
+          );
+        "
+      >
+        <!-- Animated background elements -->
+        <div
+          class="absolute top-10 left-10 w-20 h-20 bg-white rounded-full animate-float opacity-20"
+        ></div>
+        <div
+          class="absolute bottom-20 right-20 w-16 h-16 bg-white rounded-full animate-float opacity-30"
+          style="animation-delay: 1s"
+        ></div>
+        <div
+          class="absolute top-1/3 right-1/4 w-12 h-12 bg-white rounded-full animate-pulse-slow opacity-40"
+        ></div>
+
+        <div
+          class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10"
+        >
+          <span
+            class="inline-block px-3 py-1 text-sm font-medium text-white bg-opacity-30 bg-black rounded-full mb-4 animate-slide-in"
+            >Bangladesh's #1 Tutor Finder</span
+          >
+          <h1
+            class="text-4xl sm:text-6xl font-extrabold text-white leading-tight mb-4 animate-slide-in"
+style="animation-delay: 0.2s"
+          >
+            Find Your Perfect, Verified Tutor.
+            <span style="color: var(--light-cream)">No More Guesswork.</span>
+          </h1>
+          <p
+            class="text-xl text-white mb-8 max-w-3xl mx-auto animate-slide-in"
+            style="animation-delay: 0.4s"
+          >
+            We solve the trust problem by offering video introductions,
+            qualification checks, and low-risk trial sessions.
+          </p>
+          <button            
+            id="browseTutorsBtn"
+            class="animated-btn px-10 py-4 text-xl font-bold text-white rounded-xl shadow-xl focus:outline-none focus:ring-4 focus:ring-opacity-50 transition duration-200 animate-slide-in"
+            style="
+              background-color: var(--light-cream);
+              color: var(--dark-green);
+              animation-delay: 0.6s;
+            "
+          >
+            Browse All Tutors
+          </button>
+        </div>
+      </section>
+
+      <!-- Value Proposition Section -->
+      <section class="py-16 sm:py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2
+            class="text-3xl font-extrabold text-gray-900 text-center mb-12 animate-slide-in"
+          >
+            How We Build Trust & Respect Your Time
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Feature 1: Video Profiles & Screening -->
+            <div
+              class="bg-gray-50 p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 animate-slide-in"
+              style="animation-delay: 0.2s"
+            >
+              <div class="feature-card-icon">👁️</div>
+              <h3 class="text-xl font-semibold text-gray-900 mb-3">
+                See Them Teach: Video Intros
+              </h3>
+              <p class="text-gray-600">
+                Filter tutors by their teaching style and watch short video
+                introductions. Evaluate connection and communication *before*
+                you commit to a trial.
+              </p>
+            </div>
+
+            <!-- Feature 2: Paid Trial Lesson Marketplace -->
+            <div
+              class="bg-gray-50 p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 animate-slide-in"
+              style="animation-delay: 0.4s"
+            >
+              <div class="feature-card-icon">💰</div>
+              <h3 class="text-xl font-semibold text-gray-900 mb-3">
+                Low-Risk Paid Trials
+              </h3>
+              <p class="text-gray-600">
+                Tutors offer discounted trial sessions. Parents ensure
+                commitment; tutors get compensated, filtering out non-serious
+                inquiries and respecting their time.
+              </p>
+            </div>
+
+            <!-- Feature 3: Structured Feedback & Matching -->
+            <div
+              class="bg-gray-50 p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 animate-slide-in"
+              style="animation-delay: 0.6s"
+            >
+              <div class="feature-card-icon">✅</div>
+              <h3 class="text-xl font-semibold text-gray-900 mb-3">
+                Structured Match Confirmation
+              </h3>
+              <p class="text-gray-600">
+                After the trial, both parent and tutor submit structured
+                feedback prompts. This guarantees a mutual, informed decision on
+                the long-term contract.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tutor Highlight/CTA Section -->
+      <section
+        class="py-16 relative overflow-hidden"
+        style="background-color: var(--light-cream)"
+      >
+        <!-- Animated background elements -->
+        <div
+          class="absolute top-10 right-10 w-24 h-24 bg-white rounded-full animate-float opacity-20"
+        ></div>
+        <div
+          class="absolute bottom-10 left-20 w-20 h-20 bg-white rounded-full animate-float opacity-30"
+          style="animation-delay: 1.5s"
+        ></div>
+
+        <div
+          class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center"
+        >
+          <div
+            class="order-2 lg:order-1 animate-slide-in"
+            style="animation-delay: 0.2s"
+          >
+            <div class="mock-video-placeholder">
+              Tutor Video Profile Preview
+            </div>
+          </div>
+          <div
+            class="order-1 lg:order-2 animate-slide-in"
+            style="animation-delay: 0.4s"
+          >
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-4">
+              Meet Tutors Who Are Ready to Prove Themselves.
+            </h2>
+            <p class="text-lg text-gray-700 mb-6">
+              Browse thousands of profiles with verified qualifications, parent
+              reviews, and personal video introductions. Find the perfect fit
+              for your child's unique learning needs.
+            </p>
+            <button
+              id="browseTutorsBtn2"
+              class="animated-btn px-8 py-3 text-lg font-semibold text-white rounded-xl shadow-lg focus:ring-4 focus:ring-opacity-50 transition duration-200"
+              style="background-color: var(--dark-green)"
+            >
+              Browse All Tutors
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Featured Tutors Section -->
+      <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 class="text-3xl font-extrabold text-gray-900 text-center mb-12">
+            Our Featured Tutors
+          </h2>
+          <div
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+            id="featuredTutorsGrid"
+          >
+            <!-- Featured tutors will be inserted here by JavaScript -->
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white mt-12">
+      <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 text-center">
+        <p>
+          &copy; 2025 TutorKhujo. All rights reserved. | Building Trust in
+          Education.
+        </p>
+      </div>
+    </footer>
+
+    <!-- Modal Container for Signup/Login -->
+    <div
+      id="authModal"
+      class="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center z-50 p-4 hidden transition-opacity duration-300"
+    >
+      <div
+        id="modalContent"
+        class="bg-white p-8 rounded-xl shadow-2xl max-w-lg w-full transform scale-100 transition-transform duration-300"
+      >
+        <!-- Content will be injected by JavaScript -->
+      </div>
+    </div>
+
+    <!-- Tutor Modal -->
+    <div id="tutorModal">
+      <div class="modal-content">
+        <div class="close-modal" id="closeTutorModal">
+          <i class="fas fa-times"></i>
+        </div>
+        <div class="h-full overflow-y-auto p-8">
+          <h2
+            class="text-3xl font-bold text-center mb-8"
+            style="color: var(--dark-green)"
+          >
+            Our Featured Tutors
+          </h2>
+          <div
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+            id="tutorGrid"
+          >
+            <!-- Tutor cards will be inserted here by JavaScript -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Individual Tutor Detail Modal -->
+    <div id="tutorDetailModal">
+      <div class="detail-modal-content">
+        <div class="close-detail-modal" id="closeTutorDetailModal">
+          <i class="fas fa-times"></i>
+        </div>
+        <div id="tutorDetailContent">
+          <!-- Tutor details will be inserted here by JavaScript -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Chatbot Button -->
+    <button id="chatButton" onclick="toggleChat()" class="animated-btn">
+      <!-- Chat icon using SVG (Lucide Chat) -->
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="lucide lucide-message-square"
+      >
+        <path
+          d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2   z"
+        />
+      </svg>
+    </button>
+
+    <!-- Chatbot Window -->
+    <div id="chatWindow" class="hidden">
+      <!-- Chat Header -->
+      <div
+        class="p-4 flex justify-between items-center rounded-t-xl"
+        style="background-color: var(--dark-green); color: white"
+      >
+        <h4 class="font-semibold text-lg">TutorKhujo Assistant</h4>
+        <button
+          onclick="toggleChat()"
+          class="p-1 rounded-full hover:bg-opacity-20 hover:bg-white transition"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-x"
+          >
+            <path d="M18 6l-12 12M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Chat Body (Messages) -->
+      <div id="chatBody">
+        <div class="flex justify-start bg-white mb-4">
+          <div class="message-box-ai">
+            Hello! I'm your TutorKhujo assistant. I can help you find verified
+            tutors, explain our trial lesson process, or answer any general
+            questions.
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat Input -->
+      <div class="p-4 border-t border-gray-200">
+        <form id="chatForm" onsubmit="sendMessage(event)">
+          <div class="flex space-x-2">
+            <input
+              type="text"
+              id="chatInput"
+              placeholder="Ask a question..."
+              required
+              class="flex-grow p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-mid-green focus:ring-opacity-50"
+            />
+            <button
+              type="submit"
+              class="animated-btn px-4 py-2 text-white rounded-lg"
+              style="background-color: var(--dark-green)"
+            >
+              Send
+            </button>
+          </div>
+        </form>
+        <p
+          id="loadingIndicator"
+          class="text-xs text-center text-gray-500 mt-2 hidden"
+        >
+          Assistant is typing...
+        </p>
+      </div>
+    </div>
+
+    <script>
+      // Tutor data
+      const tutors = [
+        {
+          id: 1,
+          name: "Dr. Ahmed Rahman",
+          designation: "Mathematics Specialist",
+          image: "assets/1.jpeg",
+          description:
+            "PhD in Mathematics with 10+ years of teaching experience. Specializes in calculus and algebra for high school and college students.",
+          bio: "Dr. Ahmed Rahman has been teaching mathematics for over a decade. His approach focuses on building strong foundational knowledge while making complex concepts accessible through real-world applications.",
+          subjects: ["Algebra", "Calculus", "Geometry", "Statistics"],
+          experience: "10+ years",
+          education: "PhD in Mathematics, University of Dhaka",
+          rating: 4.8,
+          reviews: [
+            {
+              author: "Parent of Rahim",
+              date: "2024-03-15",
+              rating: 5,
+              comment:
+                "Dr. Ahmed transformed my son's attitude towards math. His grades improved from C to A in just 3 months!",
+            },
+            {
+              author: "Fatima Begum",
+              date: "2024-02-28",
+              rating: 4.5,
+              comment:
+                "Excellent teaching methodology. My daughter finally understands calculus concepts that confused her for years.",
+            },
+          ],
+        },
+        {
+          id: 2,
+          name: "Fatima Jahan",
+          designation: "English Language Expert",
+          image:
+             "assets/2.jpeg",
+          description:
+            "MA in English Literature with a focus on ESL teaching. Helps students improve communication skills and exam performance.",
+          bio: "Fatima Jahan specializes in English as a Second Language (ESL) instruction. With her MA in English Literature, she brings both technical knowledge and cultural context to her lessons.",
+          subjects: ["English Literature", "ESL", "Grammar", "Writing"],
+          experience: "7 years",
+          education: "MA in English Literature, University of Chittagong",
+          rating: 4.7,
+          reviews: [
+            {
+              author: "Mr. Hassan",
+              date: "2024-04-02",
+              rating: 5,
+              comment:
+                "Fatima's patient approach helped my son overcome his fear of speaking English. His confidence has grown tremendously.",
+            },
+            {
+              author: "Mrs. Chowdhury",
+              date: "2024-03-10",
+              rating: 4,
+              comment:
+                "Good teacher with structured lessons. My daughter's writing skills have improved significantly.",
+            },
+          ],
+        },
+        {
+          id: 3,
+          name: "Rahim Uddin",
+          designation: "Science & Physics Tutor",
+          image:
+             "assets/3.jpeg",
+          description:
+            "MSc in Physics with 8 years of teaching experience. Makes complex concepts easy to understand through practical examples.",
+          bio: "Rahim Uddin believes that physics should be experienced, not just memorized. His lessons often include simple experiments and real-world applications to make abstract concepts tangible.",
+          subjects: ["Physics", "Chemistry", "General Science"],
+          experience: "8 years",
+          education:
+            "MSc in Physics, Bangladesh University of Engineering and Technology",
+          rating: 4.9,
+          reviews: [
+            {
+              author: "Parent of Anika",
+              date: "2024-04-05",
+              rating: 5,
+              comment:
+                "Rahim sir makes physics fun and understandable. My daughter went from failing to topping her class!",
+            },
+            {
+              author: "Mr. Kabir",
+              date: "2024-03-22",
+              rating: 4.5,
+              comment:
+                "Excellent practical approach. My son now enjoys science and looks forward to his lessons.",
+            },
+          ],
+        },
+        {
+          id: 4,
+          name: "Nusrat Jahan",
+          designation: "Biology & Chemistry Tutor",
+          image:
+             "assets/4.jpeg",
+          description:
+            "BSc in Biochemistry with specialization in medical sciences. Helps students prepare for medical entrance exams.",
+          bio: "Nusrat Jahan focuses on helping students pursuing careers in medicine. Her background in biochemistry gives her unique insight into both biology and chemistry concepts essential for medical entrance exams.",
+          subjects: ["Biology", "Chemistry", "Biochemistry"],
+          experience: "6 years",
+          education: "BSc in Biochemistry, University of Dhaka",
+          rating: 4.6,
+          reviews: [
+            {
+              author: "Medical Aspirant",
+              date: "2024-04-10",
+              rating: 5,
+              comment:
+                "Nusrat ma'am's notes and teaching methods helped me secure a good rank in my medical entrance exam. Highly recommended!",
+            },
+            {
+              author: "Mrs. Rahman",
+              date: "2024-03-18",
+              rating: 4,
+              comment:
+                "Structured approach to complex topics. My daughter's understanding of organic chemistry has improved significantly.",
+            },
+          ],
+        },
+        {
+          id: 5,
+          name: "Karim Hossain",
+          designation: "Computer Science Mentor",
+          image:
+             "assets/5.jpeg",
+          description:
+            "Software engineer with 5+ years of industry experience. Teaches programming fundamentals and advanced concepts.",
+          bio: "Karim Hossain bridges the gap between academic computer science and real-world software development. His industry experience allows him to teach not just programming concepts but also practical development skills.",
+          subjects: [
+            "Programming",
+            "Data Structures",
+            "Web Development",
+            "Algorithms",
+          ],
+          experience: "5 years",
+          education: "BSc in Computer Science, North South University",
+          rating: 4.8,
+          reviews: [
+            {
+              author: "Coding Enthusiast",
+              date: "2024-04-08",
+              rating: 5,
+              comment:
+                "Karim sir's practical approach to coding helped me land my first internship. His real-world examples make complex topics easy to understand.",
+            },
+            {
+              author: "University Student",
+              date: "2024-03-25",
+              rating: 4.5,
+              comment:
+                "Great at explaining algorithms and data structures. My grades improved significantly after just a few sessions.",
+            },
+          ],
+        },
+      ];
+
+      // Function to create tutor card HTML
+      function createTutorCard(tutor, isFeatured = false) {
+        return `
+                <div class="tutor-card animate-slide-in" data-tutor-id="${tutor.id}">
+                    <img src="${tutor.image}" alt="${tutor.name}" class="tutor-image">
+                    <div class="tutor-info">
+                        <h3 class="tutor-name">${tutor.name}</h3>
+                        <p class="tutor-designation">${tutor.designation}</p>
+                        <p class="tutor-description">${tutor.description}</p>
+                        <div class="mt-4 flex justify-between items-center">
+                            <div class="flex items-center">
+                                <span class="text-yellow-500 mr-1">★</span>
+                                <span>${tutor.rating}</span>
+                            </div>
+                            <button class="text-sm px-3 py-1 rounded-full text-white" style="background-color: var(--dark-green);">View Profile</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+      }
+
+      // Function to open tutor modal
+      function openTutorModal() {
+        const modal = document.getElementById("tutorModal");
+        const tutorGrid = document.getElementById("tutorGrid");
+
+        // Clear existing content
+        tutorGrid.innerHTML = "";
+
+        // Add tutor cards
+        tutors.forEach((tutor) => {
+          tutorGrid.innerHTML += createTutorCard(tutor);
+        });
+
+        // Add event listeners to tutor cards
+        document.querySelectorAll(".tutor-card").forEach((card) => {
+          card.addEventListener("click", function () {
+            const tutorId = this.getAttribute("data-tutor-id");
+            openTutorDetailModal(tutorId);
+          });
+        });
+
+        // Show modal
+        modal.classList.add("active");
+        document.body.style.overflow = "hidden";
+      }
+
+      // Function to close tutor modal
+      function closeTutorModal() {
+        const modal = document.getElementById("tutorModal");
+        modal.classList.remove("active");
+        document.body.style.overflow = "auto";
+      }
+
+      // Function to open individual tutor detail modal
+      function openTutorDetailModal(tutorId) {
+        const modal = document.getElementById("tutorDetailModal");
+        const tutor = tutors.find((t) => t.id == tutorId);
+
+        if (!tutor) return;
+
+        // Create stars HTML for rating
+        let starsHtml = "";
+        for (let i = 1; i <= 5; i++) {
+          starsHtml += `<span class="star ${
+            i <= Math.floor(tutor.rating) ? "active" : ""
+          }">★</span>`;
+        }
+
+        // Create reviews HTML
+        let reviewsHtml = "";
+        tutor.reviews.forEach((review) => {
+          let reviewStars = "";
+          for (let i = 1; i <= 5; i++) {
+            reviewStars += `<span class="star ${
+              i <= review.rating ? "active" : ""
+            }">★</span>`;
+          }
+
+          reviewsHtml += `
+                    <div class="review-card">
+                        <div class="review-header">
+                            <span class="review-author">${review.author}</span>
+                            <span class="review-date">${review.date}</span>
+                        </div>
+                        <div class="review-rating">
+                            ${reviewStars}
+                        </div>
+                        <p>${review.comment}</p>
+                    </div>
+                `;
+        });
+
+        // Set modal content
+        document.getElementById("tutorDetailContent").innerHTML = `
+                <img src="${tutor.image}" alt="${
+          tutor.name
+        }" class="tutor-detail-image">
+                <h2 class="text-2xl font-bold text-center mb-2" style="color: var(--dark-green);">${
+                  tutor.name
+                }</h2>
+                <p class="text-center mb-4" style="color: var(--mid-green); font-weight: 600;">${
+                  tutor.designation
+                }</p>
+                
+                <div class="flex justify-center mb-6">
+                    <div class="star-rating">
+                        ${starsHtml}
+                    </div>
+                    <span class="ml-2">${tutor.rating}/5</span>
+                </div>
+                
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold mb-2" style="color: var(--dark-green);">About Me</h3>
+                    <p class="mb-4">${tutor.bio}</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <h4 class="font-semibold">Subjects</h4>
+                            <p>${tutor.subjects.join(", ")}</p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold">Experience</h4>
+                            <p>${tutor.experience}</p>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-semibold">Education</h4>
+                        <p>${tutor.education}</p>
+                    </div>
+                </div>
+                
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold mb-4" style="color: var(--dark-green);">Reviews</h3>
+                    ${reviewsHtml}
+                </div>
+                
+                <div>
+                    <h3 class="text-xl font-semibold mb-4" style="color: var(--dark-green);">Add Your Review</h3>
+                    <form id="reviewForm">
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2">Your Name</label>
+                            <input type="text" class="w-full p-2 border border-gray-300 rounded" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2">Rating</label>
+                            <div class="star-rating" id="ratingStars">
+                                <span class="star" data-rating="1">★</span>
+                                <span class="star" data-rating="2">★</span>
+                                <span class="star" data-rating="3">★</span>
+                                <span class="star" data-rating="4">★</span>
+                                <span class="star" data-rating="5">★</span>
+                            </div>
+                            <input type="hidden" id="selectedRating" name="rating" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2">Your Review</label>
+                            <textarea class="w-full p-2 border border-gray-300 rounded" rows="4" required></textarea>
+                        </div>
+                        <button type="submit" class="px-4 py-2 text-white rounded" style="background-color: var(--dark-green);">Submit Review</button>
+                    </form>
+                </div>
+            `;
+
+        // Add event listeners to rating stars
+        document.querySelectorAll("#ratingStars .star").forEach((star) => {
+          star.addEventListener("click", function () {
+            const rating = this.getAttribute("data-rating");
+            document.getElementById("selectedRating").value = rating;
+
+            // Update star display
+            document.querySelectorAll("#ratingStars .star").forEach((s) => {
+              if (s.getAttribute("data-rating") <= rating) {
+                s.classList.add("active");
+              } else {
+                s.classList.remove("active");
+              }
+            });
+          });
+        });
+
+        // Add event listener to review form
+        document
+          .getElementById("reviewForm")
+          .addEventListener("submit", function (e) {
+            e.preventDefault();
+            alert(
+              "Thank you for your review! It has been submitted successfully."
+            );
+            this.reset();
+
+            // Reset stars
+            document.querySelectorAll("#ratingStars .star").forEach((star) => {
+              star.classList.remove("active");
+            });
+          });
+
+        // Show modal
+        modal.classList.add("active");
+      }
+
+      // Function to close tutor detail modal
+      function closeTutorDetailModal() {
+        const modal = document.getElementById("tutorDetailModal");
+        modal.classList.remove("active");
+      }
+
+      // Initialize featured tutors on page load
+      function initializeFeaturedTutors() {
+        const featuredTutorsGrid =
+          document.getElementById("featuredTutorsGrid");
+
+        // Show first 3 tutors as featured
+        tutors.slice(0, 3).forEach((tutor) => {
+          featuredTutorsGrid.innerHTML += createTutorCard(tutor, true);
+        });
+
+        // Add event listeners to featured tutor cards
+        document
+          .querySelectorAll("#featuredTutorsGrid .tutor-card")
+          .forEach((card) => {
+            card.addEventListener("click", function () {
+              const tutorId = this.getAttribute("data-tutor-id");
+              openTutorDetailModal(tutorId);
+            });
+          });
+      }
+
+      // --- Chatbot Logic ---
+
+      function toggleChat() {
+        document.getElementById("chatWindow").classList.toggle("hidden");
+        if (
+          !document.getElementById("chatWindow").classList.contains("hidden")
+        ) {
+          chatBody.scrollTop = chatBody.scrollHeight; // Scroll to bottom on open
+          chatInput.focus();
+        }
+      }
+
+      function addMessage(text, sender) {
+        const messageContainer = document.createElement("div");
+        messageContainer.className = `flex mb-4 ${
+          sender === "user" ? "justify-end" : "justify-start"
+        }`;
+
+        const messageBox = document.createElement("div");
+        messageBox.className =
+          sender === "user" ? "message-box-user" : "message-box-ai";
+        messageBox.textContent = text;
+
+        messageContainer.appendChild(messageBox);
+        chatBody.appendChild(messageContainer);
+        chatBody.scrollTop = chatBody.scrollHeight;
+      }
+
+      function sendMessage(event) {
+        event.preventDefault();
+        const query = chatInput.value.trim();
+
+        if (query) {
+          addMessage(query, "user");
+          chatInput.value = "";
+
+          // Simulate AI response after a short delay
+          setTimeout(() => {
+            const responses = [
+              "I can help you find the perfect tutor for your needs. Would you like to browse our verified tutors?",
+              "Our tutors offer trial lessons so you can evaluate their teaching style before committing.",
+              "You can filter tutors by subject, teaching style, and availability. What specific help do you need?",
+              "All our tutors are verified and provide video introductions so you can get to know them before booking.",
+            ];
+            const randomResponse =
+              responses[Math.floor(Math.random() * responses.length)];
+            addMessage(randomResponse, "ai");
+          }, 1000);
+        }
+      }
+
+      // --- Modal & Other Website Logic ---
+
+      function showMessage(title, message) {
+        const container = document.createElement("div");
+        container.innerHTML = `
+                <div class="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center z-50 p-4 transition-opacity duration-300" id="mockModal">
+                    <div class="bg-white p-6 rounded-xl shadow-2xl max-w-sm w-full transform scale-100 transition-transform duration-300">
+                        <h3 class="text-xl font-bold text-gray-900 mb-3">${title}</h3>
+                        <p class="text-gray-600 mb-4">${message}</p>
+                        <button onclick="document.getElementById('mockModal').remove()" class="animated-btn w-full py-2 text-white rounded-lg" style="background-color: var(--dark-green);">
+                            Got It
+                        </button>
+                    </div>
+                </div>
+            `;
+        document.body.appendChild(container);
+      }
+
+      function closeModal() {
+        document.getElementById("authModal").classList.add("hidden");
+      }
+
+      // Step 2 for Tutor Signup: Video Introduction
+      function showTutorVideoStep() {
+        const content = document.getElementById("modalContent");
+        content.innerHTML = `
+                <h3 class="text-2xl font-bold text-gray-900 mb-4 text-center">Step 2: Video Introduction (MANDATORY)</h3>
+                <p class="text-center text-gray-600 mb-6">This is crucial for building trust. Parents filter based on teaching style demonstrated in your video.</p>
+                
+                <div class="space-y-4 p-4 border rounded-xl" style="border-color: var(--mid-green); background-color: var(--light-cream);">
+                    <label class="block text-sm font-medium text-gray-700">1. Upload Qualifications (PDF/Image)</label>
+                    <input type="file" class="w-full text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-opacity-20" style="file:background-color: var(--mid-green); file:color: var(--dark-green);" disabled>
+                    
+                    <label class="block text-sm font-medium text-gray-700 pt-4">2. Your Introduction Video Link (or Upload)</label>
+                    <input type="text" placeholder="e.g., YouTube Link or Google Drive Share" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-opacity-50" style="focus:ring-color: var(--mid-green);" disabled>
+                    
+                    <p class="text-xs mt-2" style="color: var(--dark-green);">Video should be under 90 seconds, demonstrating your teaching style and personality.</p>
+                </div>
+
+                <div class="flex justify-between mt-6">
+                    <button onclick="showSignupFlow()" class="animated-btn px-4 py-2 text-sm font-semibold text-gray-700 bg-gray-200 rounded-lg hover:bg-gray-300">
+                        ← Back
+                    </button>
+                    <button onclick="closeModal(); showMessage('Tutor Onboarding', 'Profile successfully submitted for verification! We will review your video and qualifications shortly.')" class="animated-btn px-4 py-2 text-sm font-semibold text-white rounded-lg" style="background-color: var(--dark-green);">
+                        Submit for Verification
+                    </button>
+                </div>
+            `;
+      }
+
+      // Step 1 for Signup: Choose Role
+      function showSignupFlow() {
+        const modal = document.getElementById("authModal");
+        const content = document.getElementById("modalContent");
+        modal.classList.remove("hidden");
+
+        content.innerHTML = `
+                <h3 class="text-2xl font-bold text-gray-900 mb-4 text-center">Join TutorKhujo</h3>
+                <p class="text-center text-gray-600 mb-6">Are you looking for a tutor or offering your services?</p>
+                
+                <div class="space-y-4">
+                    <button id="selectParent" class="animated-btn w-full py-3 text-white rounded-lg text-lg font-semibold" style="background-color: var(--dark-green);">
+                        I am a Parent (Find a Tutor)
+                    </button>
+                    <button id="selectTutor" class="animated-btn w-full py-3 text-white rounded-lg text-lg font-semibold" style="background-color: var(--mid-green);">
+                        I am a Tutor (Offer Services)
+                    </button>
+                </div>
+                
+                <p class="text-center text-sm text-gray-500 mt-6 cursor-pointer hover:text-gray-700" onclick="closeModal()">
+                    Close
+                </p>
+            `;
+
+        // Fix for parent button not working
+        document.getElementById("selectParent").onclick = function () {
+          closeModal();
+          showMessage(
+            "Parent Signup",
+            "Great! Let's find your child the perfect match. Starting profile setup..."
+          );
+        };
+
+        document.getElementById("selectTutor").onclick = showTutorVideoStep;
+      }
+
+      // --- Button Event Listeners ---
+
+      document.getElementById("loginBtn").addEventListener("click", () => {
+        const modal = document.getElementById("authModal");
+        const content = document.getElementById("modalContent");
+        modal.classList.remove("hidden");
+
+        content.innerHTML = `
+                <h3 class="text-2xl font-bold text-gray-900 mb-4 text-center">Login to TutorKhujo</h3>
+                <p class="text-center text-gray-600 mb-6">Enter your details to continue.</p>
+                
+                <div class="space-y-4">
+                    <input type="email" placeholder="Email Address" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-opacity-50" style="focus:ring-color: var(--mid-green);" >
+                    <input type="password" placeholder="Password" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-opacity-50" style="focus:ring-color: var(--mid-green);" >
+                </div>
+                
+                <button onclick="closeModal(); showMessage('Login Successful', 'You have successfully logged in.')" class="animated-btn w-full py-3 text-white rounded-lg text-lg font-semibold mt-6" style="background-color: var(--dark-green);">
+                    Login
+                </button>
+                
+                <p class="text-center text-sm text-gray-500 mt-6 cursor-pointer hover:text-gray-700" onclick="closeModal()">
+                    Close
+                </p>
+             `;
+      });
+
+      // Update the signup button listener to use the new flow
+      document
+        .getElementById("signupBtn")
+        .addEventListener("click", showSignupFlow);
+
+      // Browse Tutors button listeners
+      document
+        .getElementById("browseTutorsBtn")
+        .addEventListener("click", openTutorModal);
+      document
+        .getElementById("browseTutorsBtn2")
+        .addEventListener("click", openTutorModal);
+
+      // Close tutor modal listeners
+      document
+        .getElementById("closeTutorModal")
+        .addEventListener("click", closeTutorModal);
+      document
+        .getElementById("closeTutorDetailModal")
+        .addEventListener("click", closeTutorDetailModal);
+
+      // Close tutor modal when clicking outside
+      document
+        .getElementById("tutorModal")
+        .addEventListener("click", function (e) {
+          if (e.target === this) {
+            closeTutorModal();
+          }
+        });
+
+      // Close tutor detail modal when clicking outside
+      document
+        .getElementById("tutorDetailModal")
+        .addEventListener("click", function (e) {
+          if (e.target === this) {
+            closeTutorDetailModal();
+          }
+        });
+
+      // Initialize the page
+      window.onload = () => {
+        console.log("TutorKhujo website loaded successfully.");
+        initializeFeaturedTutors();
+      };
+    </script>
+  </body>
+</html>
